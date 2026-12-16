@@ -3,7 +3,7 @@ import requests
 from crypto_lakehouse.config import API_BINANCE
 
 logger = logging.getLogger(__name__)
-
+TIMEOUT = (5, 30)
 
 def fetch_klines(symbol: str, interval: str, limit: int) -> requests.Response:
 
@@ -14,12 +14,14 @@ def fetch_klines(symbol: str, interval: str, limit: int) -> requests.Response:
         "limit": limit
     }
 
-    response = requests.get(url, params=params, timeout=10)
-
     try:
+        response = requests.get(url, params=params, timeout=TIMEOUT)
         response.raise_for_status()
     except requests.HTTPError:
         logger.error("Response status %s: %s", response.status_code, response.text[:500])
+        raise
+    except requests.Timeout as e:
+        logger.error("Timeout: %s. Params: %s, %s, %s", e, symbol, interval, limit)
         raise
 
     return response

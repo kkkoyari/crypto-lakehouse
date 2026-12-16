@@ -7,7 +7,9 @@ authors = [
     { name = "valeryia kazyrytskaya", email = "183213488+kkkoyari@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "python-dotenv>=1.2.4",
+]
 
 [project.scripts]
 crypto-lakehouse = "crypto_lakehouse.main:main"

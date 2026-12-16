@@ -1,5 +1,5 @@
 def main() -> None:
-    print("Hello from crypto-lakehouse!")
+    print("Success!")
 
 if __name__ == "__main__":
     main()

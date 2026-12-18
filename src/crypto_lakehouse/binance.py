@@ -23,5 +23,8 @@ def fetch_klines(session: requests.Session, symbol: str, interval: str, limit: i
     except requests.Timeout as e:
         logger.error("Timeout: %s. Params: %s, %s, %s", e, symbol, interval, limit)
         raise
+    except requests.ConnectionError as e:
+        logger.error("Connection Error: %s. Params: %s, %s", e, symbol, interval)
+        raise
 
     return response

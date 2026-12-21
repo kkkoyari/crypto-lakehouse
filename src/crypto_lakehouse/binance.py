@@ -5,13 +5,15 @@ from crypto_lakehouse.config import API_BINANCE
 logger = logging.getLogger(__name__)
 TIMEOUT = (5, 30)
 
-def fetch_klines(session: requests.Session, symbol: str, interval: str, limit: int) -> requests.Response:
+def fetch_klines(session: requests.Session, symbol: str, interval: str, limit: int, start_time: int, end_time: int) -> requests.Response:
 
     url = f"{API_BINANCE}/api/v3/klines"
     params = {
         "symbol": symbol,
         "interval": interval,
-        "limit": limit
+        "limit": limit,
+        "startTime": start_time,
+        "endTime": end_time
     }
 
     try:

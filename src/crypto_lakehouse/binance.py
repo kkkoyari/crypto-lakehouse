@@ -1,9 +1,14 @@
 import logging
+import time
+
 import requests
+
 from crypto_lakehouse.config import API_BINANCE
 
 logger = logging.getLogger(__name__)
 TIMEOUT = (5, 30)
+MAX_ATTEMPTS = 4
+RETRY_STATUSES = {429, 500, 502, 503, 504}
 
 def fetch_klines(session: requests.Session, symbol: str, interval: str, limit: int, start_time: int, end_time: int) -> requests.Response:
 
@@ -16,17 +21,53 @@ def fetch_klines(session: requests.Session, symbol: str, interval: str, limit: i
         "endTime": end_time
     }
 
-    try:
-        response = session.get(url, params=params, timeout=TIMEOUT)
-        response.raise_for_status()
-    except requests.HTTPError:
-        logger.error("Response status %s: %s", response.status_code, response.text[:500])
-        raise
-    except requests.Timeout as e:
-        logger.error("Timeout: %s. Params: %s, %s, %s", e, symbol, interval, limit)
-        raise
-    except requests.ConnectionError as e:
-        logger.error("Connection Error: %s. Params: %s, %s", e, symbol, interval)
-        raise
+    for attempt in range(1, MAX_ATTEMPTS + 1):
+        try:
+            response = session.get(url, params=params, timeout=TIMEOUT)
+            response.raise_for_status()
+            return response
+        
+        except requests.HTTPError:
+            if response.status_code not in RETRY_STATUSES or attempt == MAX_ATTEMPTS:
+                logger.error(
+                    "%s: request failed with status %s: %s",
+                    symbol, response.status_code, response.text[:500]
+                    )
+                raise
+            else:
+                logger.warning(
+                    "%s: attempt %s/%s failed with status %s",
+                    symbol, attempt, MAX_ATTEMPTS, response.status_code
+                    )
 
-    return response
+        except requests.Timeout as e:
+            if attempt == MAX_ATTEMPTS:
+                logger.error(
+                    "%s: request timed out after %s attempts: %s",
+                    symbol, MAX_ATTEMPTS, e
+                    )
+                raise
+            else:
+                logger.warning(
+                    "%s: attempt %s/%s timed out: %s",
+                    symbol, attempt, MAX_ATTEMPTS, e
+                    )
+
+        except requests.ConnectionError as e:
+            if attempt == MAX_ATTEMPTS:  
+                logger.error(
+                    "%s: connection failed after %s attempts: %s",
+                    symbol, MAX_ATTEMPTS, e
+                    )
+                raise
+            else:
+                logger.warning(
+                    "%s: attempt %s/%s connection failed: %s",
+                    symbol, attempt, MAX_ATTEMPTS, e
+                    )
+
+        delay = 2 ** (attempt - 1)
+        logger.info("Attempt %s failed, retry in %s s", attempt, delay)
+        time.sleep(delay)
+
+    

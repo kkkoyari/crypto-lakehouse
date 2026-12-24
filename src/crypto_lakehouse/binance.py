@@ -3,6 +3,7 @@ import time
 
 import requests
 
+from crypto_lakehouse.decorators import timed
 from crypto_lakehouse.config import API_BINANCE
 
 logger = logging.getLogger(__name__)
@@ -10,6 +11,7 @@ TIMEOUT = (5, 30)
 MAX_ATTEMPTS = 4
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 
+@timed
 def fetch_klines(session: requests.Session, symbol: str, interval: str, limit: int, start_time: int, end_time: int) -> requests.Response:
 
     url = f"{API_BINANCE}/api/v3/klines"

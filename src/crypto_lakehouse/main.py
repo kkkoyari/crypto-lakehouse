@@ -29,8 +29,8 @@ def main() -> None:
     with requests.Session() as session:
         for symbol in symbols:
 
-            start_time = 1797724800000
-            end_time = 1797811140000
+            start_time = 1797811200000   # 2026-12-21 00:00:00 UTC
+            end_time = 1797897540000     # 2026-12-21 23:59:00 UTC
             
             while start_time <= end_time:
                 response = fetch_klines(session, symbol, interval, limit, start_time, end_time)

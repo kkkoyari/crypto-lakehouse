@@ -84,11 +84,11 @@ File names contain the time of the first candle and the load time in UTC.
 
 ```
 src/crypto_lakehouse/
-├── main.py         # entry point: loads klines page by page
-├── binance.py      # API client with timeouts and retries
-├── storage.py      # writes raw and quarantine files
-├── models.py       # pydantic model of a candle
-├── validate.py     # splits candles into valid and invalid
-├── decorators.py   # @timed: logs execution time
-└── config.py       # settings from environment variables
+├── main.py                         # entry point: runs the steps
+├── ingestion/                      # source API -> raw
+│   └── ingest_binance_klines.py    # klines: requests, retries, pages, raw files
+├── bronze/                         # raw -> validated data
+│   └── bronze_binance_klines.py    # candle model, validation, quarantine
+├── decorators.py                   # @timed: logs execution time
+└── config.py                       # settings from environment variables
 ```

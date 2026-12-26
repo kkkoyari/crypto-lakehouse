@@ -1,15 +1,25 @@
 import logging
 import time
+from datetime import UTC, datetime
+from pathlib import Path
 
 import requests
 
+from crypto_lakehouse.config import API_BINANCE, DATA_DIR
 from crypto_lakehouse.decorators import timed
-from crypto_lakehouse.config import API_BINANCE
 
 logger = logging.getLogger(__name__)
+SYMBOLS = ["BTCUSDT", "PAXGUSDT"]
+INTERVAL = "1m"
+LIMIT = 1000
 TIMEOUT = (5, 30)
 MAX_ATTEMPTS = 4
 RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+
+def ms_to_str(ms: int) -> str:
+    return datetime.fromtimestamp(ms / 1000, tz=UTC).strftime("%Y-%m-%d %H:%M:%SZ")
+
 
 @timed
 def fetch_klines(session: requests.Session, symbol: str, interval: str, limit: int, start_time: int, end_time: int) -> requests.Response:
@@ -72,4 +82,48 @@ def fetch_klines(session: requests.Session, symbol: str, interval: str, limit: i
         logger.info("Attempt %s failed, retry in %s s", attempt, delay)
         time.sleep(delay)
 
-    
+
+def write_to_raw(symbol: str, interval: str, start_time: int, text: str) -> Path:
+
+    kline_dt = datetime.fromtimestamp(start_time / 1000, tz=UTC)
+    kline_date = kline_dt.strftime("%Y-%m-%d")
+    kline_time = kline_dt.strftime("%H%M")
+
+    path = DATA_DIR / "raw" / "binance" / "klines" / f"symbol={symbol}" / f"interval={interval}" / f"date={kline_date}"
+    path.mkdir(parents=True, exist_ok=True)
+
+    dt = datetime.now(UTC).strftime("%Y-%m-%dT%H%M%SZ")
+
+    file_path = path / f"{kline_time}_{dt}.json"
+
+    with open(file_path, "x", encoding="utf-8") as f:
+        f.write(text)
+
+    return file_path
+
+
+def ingest_klines(start_time: int, end_time: int) -> None:
+    logger.info("Load started: symbols=%s, interval=%s", SYMBOLS, INTERVAL)
+
+    with requests.Session() as session:
+        for symbol in SYMBOLS:
+            page_start = start_time
+
+            while page_start <= end_time:
+                response = fetch_klines(session, symbol, INTERVAL, LIMIT, page_start, end_time)
+                klines = response.json()
+
+                if not klines:
+                    logger.warning(
+                        "%s: no klines from %s to %s",
+                        symbol, ms_to_str(page_start), ms_to_str(end_time)
+                    )
+                    break
+
+                result = write_to_raw(symbol, INTERVAL, page_start, response.text)
+                logger.info("%s: saved %s klines to %s", symbol, len(klines), result)
+
+                page_start = klines[-1][6] + 1
+                logger.debug("%s: next start %s", symbol, ms_to_str(page_start))
+
+    logger.info("Load finished")

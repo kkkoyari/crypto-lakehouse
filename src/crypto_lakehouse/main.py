@@ -2,6 +2,7 @@ import logging
 import time
 
 from crypto_lakehouse.ingestion.ingest_binance_klines import ingest_klines
+from crypto_lakehouse.ingestion.ingest_coingecko_markets import ingest_markets
 
 
 def main() -> None:
@@ -16,6 +17,7 @@ def main() -> None:
     end_time = 1797897540000     # 2026-12-21 23:59:00 UTC
 
     ingest_klines(start_time, end_time)
+    ingest_markets()
 
 
 if __name__ == "__main__":

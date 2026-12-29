@@ -224,3 +224,6 @@ __marimo__/
 
 .DS-store
 data/
+
+# Personal drafts
+scratch/

@@ -9,7 +9,30 @@ from crypto_lakehouse.config import API_BINANCE, DATA_DIR
 from crypto_lakehouse.decorators import timed
 
 logger = logging.getLogger(__name__)
-SYMBOLS = ["BTCUSDT", "PAXGUSDT"]
+SYMBOLS = [
+    # tokenized gold
+    "PAXGUSDT", "XAUTUSDT",
+    # tokenized Nasdaq 100 ETF
+    "QQQBUSDT",
+    # tokenized stocks: ticker + B, for example NVDAB is NVIDIA
+    "AAOIBUSDT", "AAPLBUSDT", "ADBEBUSDT", "AGPUBUSDT", "ALABBUSDT", "AMATBUSDT",
+    "AMCBUSDT", "AMDBUSDT", "AMZNBUSDT", "ANTBUSDT", "APPBUSDT", "ARMBUSDT",
+    "ASMLBUSDT", "ASTSBUSDT", "AVGOBUSDT", "AXTIBUSDT", "BBBUSDT", "BEBUSDT",
+    "BMNRBUSDT", "BNCBUSDT", "BOTBUSDT", "BRKBBUSDT", "BSPBUSDT", "BYDBUSDT",
+    "CBRSBUSDT", "COHRBUSDT", "COINBUSDT", "COSTBUSDT", "CRCLBUSDT", "CRDOBUSDT",
+    "CRMBUSDT", "CRWDBUSDT", "CRWVBUSDT", "CYPHBUSDT", "DELLBUSDT", "DJTBUSDT",
+    "FLNCBUSDT", "FRHCBUSDT", "FWDIBUSDT", "GEVBUSDT", "GIGADEVBUSDT", "GLWBUSDT",
+    "GMEBUSDT", "GOOGLBUSDT", "GPROBUSDT", "GSBUSDT", "HIMSBUSDT", "HOODBUSDT",
+    "HPEBUSDT", "IBMBUSDT", "INTCBUSDT", "IRENBUSDT", "JPMBUSDT", "KUAISHOUBUSDT",
+    "LITEBUSDT", "LLYBUSDT", "MDBBUSDT", "MEITUANBUSDT", "MELIBUSDT", "METABUSDT",
+    "MINIMAXBUSDT", "MRNABUSDT", "MRVLBUSDT", "MSFTBUSDT", "MSTRBUSDT", "MUBUSDT",
+    "NBISBUSDT", "NFLXBUSDT", "NOKBUSDT", "NUBUSDT", "NVDABUSDT", "ORCLBUSDT",
+    "PDDBUSDT", "PENGBUSDT", "PLTRBUSDT", "POPMARTBUSDT", "PYPLBUSDT", "QCOMBUSDT",
+    "QNTBUSDT", "RDDTBUSDT", "RKLBBUSDT", "SECZBUSDT", "SHAZBUSDT", "SKHYBUSDT",
+    "SMCIBUSDT", "SNDKBUSDT", "SPCXBUSDT", "STXBUSDT", "TENCENTBUSDT", "TSLABUSDT",
+    "TSMBUSDT", "TTWOBUSDT", "USARBUSDT", "USDEBUSDT", "VSTBUSDT", "WDCBUSDT",
+    "WENBUSDT", "XIAOMIBUSDT", "ZHIPUBUSDT", "ZHONGJIBUSDT", "ZMBUSDT",
+]
 INTERVAL = "1m"
 LIMIT = 1000
 TIMEOUT = (5, 30)
@@ -103,7 +126,7 @@ def write_to_raw(symbol: str, interval: str, start_time: int, text: str) -> Path
 
 
 def ingest_klines(start_time: int, end_time: int) -> None:
-    logger.info("Load started: symbols=%s, interval=%s", SYMBOLS, INTERVAL)
+    logger.info("Load started: %s symbols, interval=%s", len(SYMBOLS), INTERVAL)
 
     with requests.Session() as session:
         for symbol in SYMBOLS:
